@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>50 Demo QR lístkov – AquaElite</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @media print {
+      .header, .no-print, .footer { display: none !important; }
+      .ticket-item { break-inside: avoid; page-break-inside: avoid; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header no-print">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">🌊</span>
+      <span class="logo-text">AQUA<span class="elite">ELITE</span></span>
+    </a>
+    <nav>
+      <a href="index.html">Domov</a>
+      <a href="tickets.html">Demo lístky</a>
+      <a href="check.html">Kontrola QR</a>
+    </nav>
+  </header>
+
+  <main class="tickets-page">
+    <h1>50 Demo QR lístkov</h1>
+    <p class="intro">
+      Každý QR kód odkazuje na stránku kontroly. Po naskenovaní sa zobrazí 
+      <strong style="color:#16a34a">VSTUP POVOLENÝ</strong> alebo 
+      <strong style="color:#dc2626">VSTUP ZAMIETNUTÝ</strong>.<br>
+      <span class="no-print">Tieto QR fungujú až po zverejnení webu na GitHub Pages (alebo inej doméne).<br>
+      Aktuálne odkazujú na: <code id="baseUrl">...</code></span>
+    </p>
+
+    <div class="no-print" style="text-align:center; margin-bottom: 1.5rem;">
+      <button onclick="window.print()" class="btn btn-secondary">🖨️ Tlačiť lístky</button>
+      <button onclick="resetUsed()" class="btn" style="background:#64748b; color:white; margin-left:0.5rem;">Resetovať použité (demo)</button>
+    </div>
+
+    <div class="ticket-grid" id="ticketGrid">
+      <!-- vyplní JS -->
+    </div>
+  </main>
+
+  <footer class="footer no-print">
+    <div class="logo">
+      <span class="logo-icon">🌊</span>
+      <span class="logo-text">AQUA<span class="elite">ELITE</span></span>
+    </div>
+    <p>© 2026 AquaElite • Demo systém vstupeniek</p>
+  </footer>
+
+  <script>
+    // Rovnaké kódy ako v check.html
+    const TICKETS = [
+      // BASIC
+      ...Array.from({length:20}, (_,i) => ({ code: `AE-B-${String(i+1).padStart(3,'0')}`, type: 'BASIC' })),
+      // VIP
+      ...Array.from({length:15}, (_,i) => ({ code: `AE-V-${String(i+1).padStart(3,'0')}`, type: 'VIP' })),
+      // FAMILY
+      ...Array.from({length:15}, (_,i) => ({ code: `AE-F-${String(i+1).padStart(3,'0')}`, type: 'FAMILY' })),
+    ];
+
+    // Základná URL – po zverejnení na GitHub Pages zmeňte
+    // Príklad: https://vas-username.github.io/aquaelite/check.html
+    // alebo https://aquaelite.github.io/check.html
+    const BASE_URL = window.location.origin + window.location.pathname.replace(/tickets\.html$/, '') + 'check.html';
+
+    document.getElementById('baseUrl').textContent = BASE_URL + '?code=AE-B-001';
+
+    function renderTickets() {
+      const grid = document.getElementById('ticketGrid');
+      grid.innerHTML = TICKETS.map(t => {
+        const url = `${BASE_URL}?code=${t.code}`;
+        // Používame bezplatné QR API
+        const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}&margin=8`;
+        return `
+          <div class="ticket-item">
+            <div class="type">${t.type}</div>
+            <img src="${qrSrc}" alt="QR ${t.code}" loading="lazy" width="140" height="140">
+            <div class="code">${t.code}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetUsed() {
+      localStorage.removeItem('aquaelite_used');
+      alert('Všetky demo lístky boli resetované (v tomto prehliadači).');
+    }
+
+    renderTickets();
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaElite – Luxusný aquapark</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">🌊</span>
+      <span class="logo-text">AQUA<span class="elite">ELITE</span></span>
+    </a>
+    <nav>
+      <a href="index.html">Domov</a>
+      <a href="index.html#vstupenky">Vstupenky</a>
+      <a href="tickets.html">Demo lístky</a>
+      <a href="check.html">Kontrola QR</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="neon-logo">
+          <span class="wave">🌊</span>
+          <h1>AQUA<span class="elite">ELITE</span></h1>
+        </div>
+        <p class="tagline">Luxusný aquapark • Neonová atmosféra • Elite zážitok</p>
+        <p class="hero-desc">Vitajte v AquaElite – mieste, kde sa spája adrenalín, wellness a prvotriedny servis. Vstupenky s unikátnym QR systémom pre maximálnu bezpečnosť a pohodlie.</p>
+        <a href="#vstupenky" class="btn btn-primary">Zobraziť vstupenky</a>
+      </div>
+    </section>
+
+    <section id="vstupenky" class="tickets-section">
+      <h2>Vstupenky</h2>
+      <p class="section-desc">Vyberte si typ vstupenky. Každá obsahuje unikátny QR kód pre rýchly a bezpečný vstup.</p>
+      
+      <div class="ticket-cards">
+        <div class="ticket-card basic">
+          <div class="ticket-badge">BASIC</div>
+          <h3>Basic</h3>
+          <p class="price">15 €</p>
+          <ul>
+            <li>1 osoba</li>
+            <li>3 hodiny vstupu</li>
+            <li>Prístup do bazénov a toboganov</li>
+            <li>Unikátny QR lístok</li>
+          </ul>
+          <div class="ticket-footer">Ideálne na skúšku</div>
+        </div>
+
+        <div class="ticket-card vip">
+          <div class="ticket-badge gold">VIP</div>
+          <h3>VIP</h3>
+          <p class="price">35 €</p>
+          <ul>
+            <li>1 osoba</li>
+            <li>Celý deň</li>
+            <li>Prioritný vstup</li>
+            <li>Wellness zóna + lehátka</li>
+            <li>Unikátny QR lístok</li>
+          </ul>
+          <div class="ticket-footer">Najobľúbenejší</div>
+        </div>
+
+        <div class="ticket-card family">
+          <div class="ticket-badge">FAMILY</div>
+          <h3>Family</h3>
+          <p class="price">50 €</p>
+          <ul>
+            <li>2 dospelí + 2 deti</li>
+            <li>Celý deň</li>
+            <li>Rodinná zóna</li>
+            <li>Spoločný QR lístok</li>
+          </ul>
+          <div class="ticket-footer">Pre celú rodinu</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-it-works">
+      <h2>Ako to funguje</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Kúpte vstupenku</h3>
+          <p>Vyberte BASIC, VIP alebo FAMILY.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Získate QR kód</h3>
+          <p>Každý lístok má unikátny QR kód.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Naskenujte pri vstupe</h3>
+          <p>Recepcie alebo turniket zobrazí zelené „VSTUP POVOLENÝ“ alebo červené „VSTUP ZAMIETNUTÝ“.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-note">
+      <h2>Demo verzia</h2>
+      <p>Toto je <strong>skúšobná verzia</strong> AquaElite. QR lístky fungujú cez stránku <code>check.html</code>.</p>
+      <p>Pre ostré použitie (jednorazové overenie na všetkých zariadeniach) bude potrebná databáza a skutočná doména. Zatiaľ beží na GitHub Pages zadarmo.</p>
+      <a href="tickets.html" class="btn btn-secondary">Zobraziť 50 demo QR lístkov</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="logo">
+      <span class="logo-icon">🌊</span>
+      <span class="logo-text">AQUA<span class="elite">ELITE</span></span>
+    </div>
+    <p>© 2026 AquaElite • Demo systém vstupeniek</p>
+    <p class="small">Web beží zadarmo na GitHub Pages</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontrola QR – AquaElite</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">🌊</span>
+      <span class="logo-text">AQUA<span class="elite">ELITE</span></span>
+    </a>
+    <nav>
+      <a href="index.html">Domov</a>
+      <a href="tickets.html">Demo lístky</a>
+      <a href="check.html">Kontrola QR</a>
+    </nav>
+  </header>
+
+  <main class="check-page">
+    <div id="result" class="result-box" style="display: none;">
+      <!-- filled by JS -->
+    </div>
+
+    <div id="manual" class="manual-check">
+      <p style="margin-bottom: 0.8rem; color: #64748b;">Alebo zadajte kód ručne:</p>
+      <input type="text" id="codeInput" placeholder="napr. AE-B-001" maxlength="20">
+      <button onclick="checkCode(document.getElementById('codeInput').value.trim())">Overiť</button>
+    </div>
+
+    <p style="margin-top: 2rem; text-align: center; color: #94a3b8; font-size: 0.85rem; max-width: 400px;">
+      Demo režim: overenie funguje lokálne v tomto prehliadači (localStorage). 
+      Pre skutočné jednorazové overenie na všetkých zariadeniach bude potrebná databáza.
+    </p>
+  </main>
+
+  <script>
+    // 50 unikátnych demo kódov
+    // Formát: AE-{TYP}-{ČÍSLO}
+    // B = Basic, V = VIP, F = Family
+    const VALID_TICKETS = {
+      // BASIC (20 ks)
+      "AE-B-001": { type: "BASIC", name: "Basic" },
+      "AE-B-002": { type: "BASIC", name: "Basic" },
+      "AE-B-003": { type: "BASIC", name: "Basic" },
+      "AE-B-004": { type: "BASIC", name: "Basic" },
+      "AE-B-005": { type: "BASIC", name: "Basic" },
+      "AE-B-006": { type: "BASIC", name: "Basic" },
+      "AE-B-007": { type: "BASIC", name: "Basic" },
+      "AE-B-008": { type: "BASIC", name: "Basic" },
+      "AE-B-009": { type: "BASIC", name: "Basic" },
+      "AE-B-010": { type: "BASIC", name: "Basic" },
+      "AE-B-011": { type: "BASIC", name: "Basic" },
+      "AE-B-012": { type: "BASIC", name: "Basic" },
+      "AE-B-013": { type: "BASIC", name: "Basic" },
+      "AE-B-014": { type: "BASIC", name: "Basic" },
+      "AE-B-015": { type: "BASIC", name: "Basic" },
+      "AE-B-016": { type: "BASIC", name: "Basic" },
+      "AE-B-017": { type: "BASIC", name: "Basic" },
+      "AE-B-018": { type: "BASIC", name: "Basic" },
+      "AE-B-019": { type: "BASIC", name: "Basic" },
+      "AE-B-020": { type: "BASIC", name: "Basic" },
+
+      // VIP (15 ks)
+      "AE-V-001": { type: "VIP", name: "VIP" },
+      "AE-V-002": { type: "VIP", name: "VIP" },
+      "AE-V-003": { type: "VIP", name: "VIP" },
+      "AE-V-004": { type: "VIP", name: "VIP" },
+      "AE-V-005": { type: "VIP", name: "VIP" },
+      "AE-V-006": { type: "VIP", name: "VIP" },
+      "AE-V-007": { type: "VIP", name: "VIP" },
+      "AE-V-008": { type: "VIP", name: "VIP" },
+      "AE-V-009": { type: "VIP", name: "VIP" },
+      "AE-V-010": { type: "VIP", name: "VIP" },
+      "AE-V-011": { type: "VIP", name: "VIP" },
+      "AE-V-012": { type: "VIP", name: "VIP" },
+      "AE-V-013": { type: "VIP", name: "VIP" },
+      "AE-V-014": { type: "VIP", name: "VIP" },
+      "AE-V-015": { type: "VIP", name: "VIP" },
+
+      // FAMILY (15 ks)
+      "AE-F-001": { type: "FAMILY", name: "Family" },
+      "AE-F-002": { type: "FAMILY", name: "Family" },
+      "AE-F-003": { type: "FAMILY", name: "Family" },
+      "AE-F-004": { type: "FAMILY", name: "Family" },
+      "AE-F-005": { type: "FAMILY", name: "Family" },
+      "AE-F-006": { type: "FAMILY", name: "Family" },
+      "AE-F-007": { type: "FAMILY", name: "Family" },
+      "AE-F-008": { type: "FAMILY", name: "Family" },
+      "AE-F-009": { type: "FAMILY", name: "Family" },
+      "AE-F-010": { type: "FAMILY", name: "Family" },
+      "AE-F-011": { type: "FAMILY", name: "Family" },
+      "AE-F-012": { type: "FAMILY", name: "Family" },
+      "AE-F-013": { type: "FAMILY", name: "Family" },
+      "AE-F-014": { type: "FAMILY", name: "Family" },
+      "AE-F-015": { type: "FAMILY", name: "Family" }
+    };
+
+    function getUsedTickets() {
+      try {
+        return JSON.parse(localStorage.getItem('aquaelite_used') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function markAsUsed(code) {
+      const used = getUsedTickets();
+      if (!used.includes(code)) {
+        used.push(code);
+        localStorage.setItem('aquaelite_used', JSON.stringify(used));
+      }
+    }
+
+    function checkCode(code) {
+      const resultEl = document.getElementById('result');
+      resultEl.style.display = 'block';
+
+      if (!code) {
+        showDenied(resultEl, code, "Nezadaný kód");
+        return;
+      }
+
+      const upper = code.toUpperCase().trim();
+      const ticket = VALID_TICKETS[upper];
+
+      if (!ticket) {
+        showDenied(resultEl, upper, "Neplatný alebo neexistujúci lístok");
+        return;
+      }
+
+      const used = getUsedTickets();
+      if (used.includes(upper)) {
+        showDenied(resultEl, upper, "Tento lístok už bol použitý", ticket.name);
+        return;
+      }
+
+      // Povoliť a označiť ako použitý
+      markAsUsed(upper);
+      showAllowed(resultEl, upper, ticket.name);
+    }
+
+    function showAllowed(el, code, typeName) {
+      el.className = 'result-box allowed';
+      el.innerHTML = `
+        <div class="result-icon">✅</div>
+        <div class="result-title">VSTUP POVOLENÝ</div>
+        <div class="result-type">${typeName}</div>
+        <div class="result-code">${code}</div>
+        <p class="result-msg">Lístok je platný. Prajeme príjemný pobyt v AquaElite! 🌊</p>
+      `;
+    }
+
+    function showDenied(el, code, reason, typeName = null) {
+      el.className = 'result-box denied';
+      el.innerHTML = `
+        <div class="result-icon">❌</div>
+        <div class="result-title">VSTUP ZAMIETNUTÝ</div>
+        ${typeName ? `<div class="result-type">${typeName}</div>` : ''}
+        <div class="result-code">${code || '—'}</div>
+        <p class="result-msg">${reason}</p>
+      `;
+    }
+
+    // Automatická kontrola z URL parametra ?code=...
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code') || params.get('ticket') || params.get('c');
+      if (code) {
+        checkCode(code);
+        // skryť manuálny input ak prišiel z QR
+        document.getElementById('manual').style.display = 'none';
+      }
+    });
+
+    // Enter key
+    document.getElementById('codeInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        checkCode(e.target.value.trim());
+      }
+    });
+  </script>
+</body>
+</html>
